@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Choco Math — Learn Multiplication!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#FFF7E8;
+    --choco:#6B4226;
+    --choco-dark:#4A2C17;
+    --choco-light:#8B5A33;
+    --milk:#FFE3B8;
+    --leaf:#58A65C;
+    --leaf-dark:#3E7D42;
+    --soil:#B98A5E;
+    --berry:#E85D8A;
+    --sunny:#FFC53D;
+    --sky:#EAF6EC;
+    --ink:#3D2B1F;
+    --white:#FFFFFF;
+    --radius:22px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0; padding:0;}
+  body{
+    font-family:'Nunito', system-ui, sans-serif;
+    background:var(--cream);
+    color:var(--ink);
+    min-height:100vh;
+    font-size:18px;
+  }
+  h1,h2,h3,.display{font-family:'Fredoka', 'Nunito', sans-serif;}
+  button{font-family:inherit; cursor:pointer; border:none;}
+  button:focus-visible{outline:4px solid var(--sunny); outline-offset:3px;}
+
+  .app{max-width:860px; margin:0 auto; padding:16px 16px 60px;}
+
+  /* ---------- Top bar ---------- */
+  .topbar{
+    display:flex; align-items:center; gap:12px;
+    padding:8px 0 16px;
+  }
+  .back-btn{
+    background:var(--white); color:var(--ink);
+    border-radius:999px; padding:10px 18px;
+    font-weight:800; font-size:16px;
+    box-shadow:0 3px 0 rgba(61,43,31,.15);
+    display:none;
+  }
+  .back-btn.show{display:inline-block;}
+  .sound-btn{
+    background:var(--white); color:var(--ink);
+    border-radius:999px; width:44px; height:44px;
+    font-size:18px; display:inline-flex; align-items:center; justify-content:center;
+    box-shadow:0 3px 0 rgba(61,43,31,.15);
+    margin-left:auto;
+    transition:transform .1s ease;
+  }
+  .sound-btn:active{transform:scale(.95);}
+  .sound-btn:focus-visible{outline:4px solid var(--sunny); outline-offset:3px;}
+  .brand{
+    font-family:'Fredoka'; font-weight:700; font-size:22px;
+    color:var(--choco); letter-spacing:.5px;
+    display:flex; align-items:center; gap:8px;
+  }
+  .brand .dot{font-size:26px;}
+
+  /* Visually hidden for screen readers */
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* ---------- Home screen ---------- */
+  .hero{text-align:center; padding:8px 0 24px;}
+  .hero h1{
+    font-size:clamp(34px, 7vw, 54px); margin:0 0 6px;
+    color:var(--choco-dark); font-weight:700;
+  }
+  .hero h1 .swirl{color:var(--berry);}
+  .hero p{margin:0 auto; max-width:480px; font-size:19px; font-weight:700; color:#7A5C43;}
+
+  .level-cards{display:grid; gap:20px; grid-template-columns:1fr;}
+  @media(min-width:640px){.level-cards{grid-template-columns:repeat(2, 1fr);}}
+  @media(min-width:800px){.level-cards{grid-template-columns:repeat(3, 1fr);}}
+
+  .level-card{
+    text-align:left; border-radius:var(--radius);
+    padding:24px; position:relative; overflow:hidden;
+    transition:transform .15s ease;
+    display:flex; flex-direction:column; gap:8px;
+  }
+  .level-card:hover{transform:translateY(-4px) scale(1.01);}
+  .level-card:active{transform:scale(.98);}
+  .card-choco{background:linear-gradient(160deg,#7B4B26,#54331A); color:#FFEFD6; box-shadow:0 6px 0 #3B2311;}
+  .card-garden{background:linear-gradient(160deg,#63B368,#3E7D42); color:#F0FFEF; box-shadow:0 6px 0 #2C5A30;}
+  .card-free{background:linear-gradient(160deg,#E85D8A,#B23A63); color:#FFF0F5; box-shadow:0 6px 0 #7C2341;}
+  .level-tag{
+    align-self:flex-start; font-size:14px; font-weight:800;
+    background:rgba(255,255,255,.25); padding:4px 12px; border-radius:999px;
+    letter-spacing:1px;
+  }
+  .level-card h2{margin:4px 0 0; font-size:28px; font-weight:700;}
+  .level-card p{margin:0; font-size:16px; font-weight:700; opacity:.9;}
+  .level-emoji{font-size:44px; line-height:1;}
+  .card-progress{
+    margin-top:10px; font-size:15px; font-weight:800;
+    background:rgba(0,0,0,.2); border-radius:999px; padding:6px 14px;
+    align-self:flex-start;
+  }
+
+  .screen{display:none;}
+  .screen.active{display:block;}
+
+  /* ---------- Shared panel ---------- */
+  .panel{
+    background:var(--white); border-radius:var(--radius);
+    padding:22px; box-shadow:0 4px 0 rgba(61,43,31,.08);
+  }
+  .task-bubble{
+    background:var(--milk); border-radius:var(--radius);
+    padding:16px 20px; font-size:clamp(19px,4vw,24px);
+    font-weight:800; color:var(--choco-dark);
+    text-align:center; margin-bottom:18px;
+  }
+  .task-bubble .big-eq{font-family:'Fredoka'; font-size:clamp(26px,6vw,36px); color:var(--berry);}
+
+  .progress-dots{display:flex; gap:8px; justify-content:center; margin-bottom:16px; flex-wrap:wrap;}
+  .pdot{width:16px; height:16px; border-radius:50%; background:#E8DCC8;}
+  .pdot.done{background:var(--leaf);}
+  .pdot.now{background:var(--sunny); transform:scale(1.25);}
+
+  /* ---------- Chocolate grid ---------- */
+  .choco-stage{display:flex; flex-direction:column; align-items:center; gap:16px;}
+  .size-label{
+    font-family:'Fredoka'; font-size:clamp(20px,4.5vw,26px);
+    font-weight:600; color:var(--choco); min-height:34px; text-align:center;
+  }
+  .choco-wrap{
+    background:#EFE3CF; border-radius:18px; padding:14px;
+    touch-action:manipulation;
+  }
+  .choco-grid{
+    display:grid; gap:4px;
+    grid-template-columns:repeat(10, minmax(0,1fr));
+  }
+  .cell{
+    width:clamp(24px, 6.5vw, 46px); height:clamp(24px, 6.5vw, 46px);
+    border-radius:7px; background:#E2D3B8;
+    border:none; padding:0; position:relative;
+    transition:background .12s ease, transform .12s ease;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Fredoka'; font-weight:600; color:#FFEFD6;
+    font-size:clamp(11px, 2.5vw, 17px);
+  }
+  .cell.on{
+    background:linear-gradient(145deg, var(--choco-light), var(--choco));
+    box-shadow:inset 0 -4px 0 var(--choco-dark), inset 0 2px 2px rgba(255,255,255,.25);
+  }
+  .cell.preview{background:#C9A87C;}
+  .choco-grid.breaking{gap:10px;}
+  .choco-grid.breaking .cell.on{animation:wiggle .5s ease;}
+  @keyframes wiggle{0%{transform:rotate(0)}25%{transform:rotate(-6deg)}60%{transform:rotate(5deg)}100%{transform:rotate(0)}}
+
+  .action-row{display:flex; gap:12px; flex-wrap:wrap; justify-content:center;}
+  .big-btn{
+    font-family:'Fredoka'; font-weight:600; font-size:20px;
+    padding:14px 30px; border-radius:999px; color:var(--white);
+    background:var(--berry); box-shadow:0 5px 0 #B23A63;
+    transition:transform .1s ease;
+  }
+  .big-btn:active{transform:translateY(3px); box-shadow:0 2px 0 #B23A63;}
+  .big-btn.green{background:var(--leaf); box-shadow:0 5px 0 var(--leaf-dark);}
+  .big-btn.green:active{box-shadow:0 2px 0 var(--leaf-dark);}
+  .big-btn.brown{background:var(--choco); box-shadow:0 5px 0 var(--choco-dark);}
+  .big-btn.brown:active{box-shadow:0 2px 0 var(--choco-dark);}
+  .big-btn:disabled{opacity:.4; cursor:default; transform:none;}
+
+  .feedback{
+    min-height:56px; text-align:center; font-weight:800;
+    font-size:clamp(17px,4vw,21px); padding:8px; border-radius:14px;
+  }
+  .feedback.good{color:var(--leaf-dark);}
+  .feedback.bad{color:#C1385E; animation:shakeX .4s ease;}
+  @keyframes shakeX{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+
+  .eq-banner{
+    font-family:'Fredoka'; font-weight:700;
+    font-size:clamp(28px,7vw,44px); color:var(--choco-dark);
+    text-align:center;
+  }
+  .eq-banner .ans{color:var(--berry);}
+
+  /* ---------- Garden ---------- */
+  .table-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:14px;}
+  .table-card{
+    background:var(--white); border-radius:18px; padding:16px;
+    text-align:center; box-shadow:0 4px 0 rgba(61,43,31,.08);
+    transition:transform .12s ease;
+  }
+  .table-card:hover{transform:translateY(-3px);}
+  .table-card .tnum{font-family:'Fredoka'; font-weight:700; font-size:30px; color:var(--leaf-dark);}
+  .table-card .tflowers{font-size:15px; letter-spacing:1px; min-height:22px; margin-top:4px;}
+  .table-card .tlabel{font-size:14px; font-weight:800; color:#8A7862; margin-top:6px;}
+  .table-card.mastered{background:linear-gradient(160deg,#FFF4CE,#FFE9A8);}
+
+  .garden-bed{
+    background:linear-gradient(#DFF3E0, #CBE9CD);
+    border-radius:var(--radius); padding:20px 14px 10px;
+    margin-bottom:18px;
+  }
+  .plots{display:grid; grid-template-columns:repeat(5,1fr); gap:8px; max-width:460px; margin:0 auto;}
+  .plot{
+    text-align:center; font-size:clamp(26px,7vw,38px); line-height:1.15;
+    filter:grayscale(0);
+  }
+  .plot .soil{
+    display:block; font-size:clamp(22px,5.5vw,30px);
+    opacity:.85;
+  }
+  .plot .fact{font-size:12px; font-weight:800; color:#5C7A5E; display:block;}
+  .plot.bloom{animation:pop .5s ease;}
+  @keyframes pop{0%{transform:scale(.2)}70%{transform:scale(1.25)}100%{transform:scale(1)}}
+
+  .choices{display:grid; grid-template-columns:repeat(2,1fr); gap:12px; max-width:420px; margin:0 auto;}
+  @media(min-width:520px){.choices{grid-template-columns:repeat(4,1fr);}}
+  .choice-btn{
+    font-family:'Fredoka'; font-weight:600; font-size:26px;
+    padding:16px 8px; border-radius:18px;
+    background:var(--white); color:var(--ink);
+    box-shadow:0 4px 0 rgba(61,43,31,.15);
+    border:3px solid transparent;
+    transition:transform .1s ease;
+  }
+  .choice-btn:active{transform:translateY(2px);}
+  .choice-btn.correct{background:var(--leaf); color:#fff; box-shadow:0 4px 0 var(--leaf-dark);}
+  .choice-btn.wrong{background:#F3C1CF; color:#8E2A4C; animation:shakeX .4s ease;}
+  .choice-btn.reveal{border-color:var(--sunny);}
+
+  .hint-box{
+    background:var(--milk); border-radius:18px; padding:14px;
+    max-width:420px; margin:14px auto 0; text-align:center;
+    font-weight:800; color:var(--choco-dark);
+  }
+  .hint-array{display:inline-grid; gap:5px; margin-top:8px;}
+  .hint-row{display:flex; gap:5px; align-items:center;}
+  .hint-dot{width:16px; height:16px; border-radius:50%; background:var(--berry);}
+  .hint-sum{font-family:'Fredoka'; font-weight:600; color:var(--leaf-dark); font-size:15px; margin-left:6px;}
+
+  /* ---------- Celebration ---------- */
+  .celebrate{
+    position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:50;
+  }
+  .confetti{
+    position:absolute; top:-40px; font-size:26px;
+    animation:fall 2.6s ease-in forwards;
+  }
+  @keyframes fall{
+    to{transform:translateY(110vh) rotate(540deg); opacity:.6;}
+  }
+  .win-banner{
+    background:linear-gradient(160deg,#FFE9A8,#FFD873);
+    border-radius:var(--radius); padding:26px; text-align:center;
+    font-family:'Fredoka'; font-weight:700; font-size:clamp(24px,6vw,34px);
+    color:#7A5200; margin-bottom:16px;
+  }
+  .win-banner small{display:block; font-family:'Nunito'; font-weight:800; font-size:17px; margin-top:6px; color:#8E6A1F;}
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important; transition:none !important;}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Accessibility screen reader announcement zone -->
+  <div id="sr-announcement" class="sr-only" aria-live="polite"></div>
+
+  <div class="topbar">
+    <button class="back-btn" id="backBtn" onclick="goBack()">← Back</button>
+    <div class="brand"><span class="dot">🍫</span> Choco Math</div>
+    <button class="sound-btn" id="soundBtn" onclick="toggleSound()" aria-label="Mute sound">🔊</button>
+  </div>
+
+  <!-- ============ HOME ============ -->
+  <section class="screen active" id="screen-home">
+    <div class="hero">
+      <h1>Learn <span class="swirl">Multiplication</span> the yummy way!</h1>
+      <p>Start in the Chocolate Factory to learn what multiplication really means, then grow your times tables in the Garden.</p>
+    </div>
+    <div class="level-cards">
+      <button class="level-card card-choco" onclick="startLevel1()">
+        <span class="level-emoji">🍫</span>
+        <span class="level-tag">LEVEL 1</span>
+        <h2>Chocolate Factory</h2>
+        <p>Build chocolate bars with rows and columns, break them, and discover what × means.</p>
+        <span class="card-progress" id="l1Progress">Not started</span>
+      </button>
+      <button class="level-card card-free" onclick="startSandbox()">
+        <span class="level-emoji">🎨</span>
+        <span class="level-tag">SANDBOX</span>
+        <h2>Chocolate Sandbox</h2>
+        <p>Explore free play! Build any size chocolate bar up to 10×10, flip it, and watch the math live.</p>
+        <span class="card-progress">Unlimited Fun ✨</span>
+      </button>
+      <button class="level-card card-garden" onclick="showGardenPicker()">
+        <span class="level-emoji">🌻</span>
+        <span class="level-tag">LEVEL 2</span>
+        <h2>Times Table Garden</h2>
+        <p>Answer table questions to grow flowers. Master a table to finish its garden plot!</p>
+        <span class="card-progress" id="l2Progress">0 flowers grown</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ============ LEVEL 1 ============ -->
+  <section class="screen" id="screen-l1">
+    <div class="panel">
+      <div class="progress-dots" id="l1Dots"></div>
+      <div class="task-bubble" id="l1Task"></div>
+      <div class="choco-stage">
+        <div class="size-label" id="sizeLabel">Tap the squares to shape your chocolate bar!</div>
+        <div class="choco-wrap">
+          <div class="choco-grid" id="chocoGrid" aria-label="Chocolate bar builder grid"></div>
+        </div>
+        <div class="feedback" id="l1Feedback"></div>
+        <div class="eq-banner" id="eqBanner" style="display:none;"></div>
+        <div class="action-row">
+          <button class="big-btn brown" id="breakBtn" onclick="checkBar()">Break the bar! 🍫</button>
+          <button class="big-btn" id="flipBtn" style="display:none;" onclick="flipBar()">Flip it! 🔄</button>
+          <button class="big-btn green" id="nextBtn" style="display:none;" onclick="nextL1()">Next ➜</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ LEVEL 1 COMPLETE ============ -->
+  <section class="screen" id="screen-l1-done">
+    <div class="win-banner">🏆 Chocolate Master! 🏆
+      <small>You learned that 3 × 4 means "3 rows of 4" — and flipping it gives the same chocolate! Ready to grow your tables?</small>
+    </div>
+    <div class="action-row">
+      <button class="big-btn green" onclick="showGardenPicker()">Go to the Garden 🌻</button>
+      <button class="big-btn" onclick="startSandbox()">Try Sandbox Mode 🎨</button>
+      <button class="big-btn brown" onclick="startLevel1()">Play Campaign Again 🍫</button>
+    </div>
+  </section>
+
+  <!-- ============ GARDEN PICKER ============ -->
+  <section class="screen" id="screen-garden-pick">
+    <div class="hero" style="padding-bottom:14px;">
+      <h1 style="font-size:clamp(26px,6vw,38px);">🌻 Times Table Garden</h1>
+      <p>Pick a table. Answer 10 questions to grow all its flowers!</p>
+    </div>
+    <div class="table-grid" id="tableGrid"></div>
+  </section>
+
+  <!-- ============ GARDEN PLAY ============ -->
+  <section class="screen" id="screen-garden">
+    <div class="panel">
+      <div class="garden-bed">
+        <div class="plots" id="plots"></div>
+      </div>
+      <div class="task-bubble" id="gTask"></div>
+      <div class="choices" id="choices"></div>
+      <div id="hintBox"></div>
+      <div class="feedback" id="gFeedback"></div>
+      <div class="action-row" id="gActions"></div>
+    </div>
+  </section>
+</div>
+
+<div class="celebrate" id="celebrate"></div>
+
+<script>
+/* ================= STATE & STORAGE ================= */
+const TABLES = [1,2,3,4,5,6,7,8,9,10,11,12];
+let state = {
+  l1: { q: 0, best: 0 },            // best = highest question reached
+  l2: {},                           // {table: [10 bools]}
+  soundEnabled: true,
+  l1Mode: 'campaign'                // 'campaign' or 'sandbox'
+};
+TABLES.forEach(t => state.l2[t] = Array(10).fill(false));
+
+function save(){
+  try{ localStorage.setItem('chocoMath', JSON.stringify(state)); }catch(e){}
+}
+function load(){
+  try{
+    const raw = localStorage.getItem('chocoMath');
+    if(raw){
+      const s = JSON.parse(raw);
+      if(s){
+        if(s.l1) state.l1 = s.l1;
+        if(s.l2) {
+          TABLES.forEach(t => {
+            state.l2[t] = s.l2[t] || Array(10).fill(false);
+          });
+        }
+        if(s.soundEnabled !== undefined) state.soundEnabled = s.soundEnabled;
+        if(s.l1Mode !== undefined) state.l1Mode = s.l1Mode;
+      }
+    }
+  }catch(e){}
+}
+load();
+
+/* ================= ACCESSIBILITY SR HELPERS ================= */
+function announceSR(text) {
+  const el = document.getElementById('sr-announcement');
+  if (el) {
+    el.textContent = '';
+    setTimeout(() => { el.textContent = text; }, 50);
+  }
+}
+
+function updateCellAria(cell, r, c, isOn, isPreview) {
+  let stateText = 'empty';
+  if (isOn) {
+    stateText = 'chocolate piece';
+    cell.setAttribute('aria-pressed', 'true');
+  } else if (isPreview) {
+    stateText = 'previewing selection';
+    cell.setAttribute('aria-pressed', 'false');
+  } else {
+    cell.setAttribute('aria-pressed', 'false');
+  }
+  cell.setAttribute('aria-label', `Row ${r}, Column ${c}. ${stateText}.`);
+}
+
+announceCellPreview = (r, c) => {
+  announceSR(`Previewing ${r} rows by ${c} columns, total ${r*c} pieces.`);
+}
+
+function announceCellSelect(r, c) {
+  announceSR(`Selected ${r} rows by ${c} columns, total ${r*c} pieces.`);
+}
+
+/* ================= SOUND (tiny pops) ================= */
+let audioCtx = null;
+function pop(freq, dur=0.12){
+  if (!state.soundEnabled) return;
+  try{
+    if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type='sine'; o.frequency.value=freq;
+    g.gain.setValueAtTime(0.15, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime+dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime+dur);
+  }catch(e){}
+}
+const cheer = ()=>{ pop(523,.1); setTimeout(()=>pop(659,.1),110); setTimeout(()=>pop(784,.18),220); };
+
+function toggleSound(){
+  state.soundEnabled = !state.soundEnabled;
+  save();
+  updateSoundBtn();
+  if (state.soundEnabled) pop(523, 0.1);
+}
+function updateSoundBtn(){
+  const btn = document.getElementById('soundBtn');
+  if(btn){
+    btn.textContent = state.soundEnabled ? '🔊' : '🔇';
+    btn.setAttribute('aria-label', state.soundEnabled ? 'Mute sound' : 'Unmute sound');
+  }
+}
+updateSoundBtn();
+
+/* ================= NAVIGATION ================= */
+let navStack = ['home'];
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+id).classList.add('active');
+  document.getElementById('backBtn').classList.toggle('show', id!=='home');
+  window.scrollTo({top:0});
+}
+function nav(id){ navStack.push(id); show(id); }
+function goBack(){
+  navStack.pop();
+  const prev = navStack[navStack.length-1] || 'home';
+  if(prev==='home') refreshHome();
+  if(prev==='garden-pick') buildTablePicker();
+  show(prev);
+}
+function refreshHome(){
+  const l1 = state.l1.best;
+  document.getElementById('l1Progress').textContent =
+    l1 >= L1Q.length ? '⭐ Completed!' : (l1>0 ? `Question ${l1+1} of ${L1Q.length}` : 'Not started');
+  let flowers = 0;
+  TABLES.forEach(t => {
+    if(state.l2[t]) flowers += state.l2[t].filter(Boolean).length;
+  });
+  document.getElementById('l2Progress').textContent = `${flowers} flowers grown 🌸`;
+}
+refreshHome();
+
+/* ================= LEVEL 1 : CHOCOLATE ================= */
+const L1Q = [
+  {r:2, c:3, mode:'words'},
+  {r:3, c:2, mode:'words'},
+  {r:2, c:5, mode:'words'},
+  {r:4, c:3, mode:'words'},
+  {r:3, c:4, mode:'eq'},
+  {r:4, c:5, mode:'eq'},
+  {r:5, c:4, mode:'eq'},
+  {r:6, c:5, mode:'eq'},
+];
+const MAXR = 10, MAXC = 10;
+let sel = {r:0, c:0}, l1Locked = false;
+
+function startLevel1(){
+  state.l1Mode = 'campaign';
+  state.l1.q = Math.min(state.l1.best, L1Q.length-1);
+  if(state.l1.best >= L1Q.length) state.l1.q = 0; // replay from start
+  nav('l1');
+  renderL1();
+}
+function startSandbox(){
+  state.l1Mode = 'sandbox';
+  nav('l1');
+  renderL1();
+}
+function renderL1(){
+  l1Locked = false; sel = {r:0,c:0};
+  const isSandbox = (state.l1Mode === 'sandbox');
+  
+  const dots = document.getElementById('l1Dots');
+  if (isSandbox) {
+    dots.style.display = 'none';
+  } else {
+    dots.style.display = 'flex';
+    dots.innerHTML = L1Q.map((_,i)=>`<span class="pdot ${i<state.l1.q?'done':(i===state.l1.q?'now':'')}"></span>`).join('');
+  }
+
+  const task = document.getElementById('l1Task');
+  if (isSandbox) {
+    task.innerHTML = `🍫 <b>Chocolate Sandbox</b><br><span style="font-size:16px;">Draw any chocolate bar on the grid to see the math equation live!</span>`;
+  } else {
+    const q = L1Q[state.l1.q];
+    if(q.mode==='words'){
+      task.innerHTML = `Make a chocolate bar with <u>${q.r} rows</u> and <u>${q.c} pieces</u> in each row 🍫`;
+    }else{
+      task.innerHTML = `Build this bar: <span class="big-eq">${q.r} × ${q.c}</span><br><span style="font-size:15px;">(${q.r} rows of ${q.c} — or flip it!)</span>`;
+    }
+  }
+
+  document.getElementById('sizeLabel').textContent = 'Tap the squares to shape your chocolate bar!';
+  document.getElementById('l1Feedback').textContent = '';
+  document.getElementById('l1Feedback').className = 'feedback';
+  document.getElementById('eqBanner').style.display = 'none';
+  document.getElementById('breakBtn').style.display = 'inline-block';
+  document.getElementById('breakBtn').disabled = false;
+  document.getElementById('flipBtn').style.display = 'none';
+  document.getElementById('nextBtn').style.display = 'none';
+  buildGrid();
+}
+function buildGrid(){
+  const g = document.getElementById('chocoGrid');
+  g.classList.remove('breaking');
+  g.style.gridTemplateColumns = `repeat(${MAXC}, minmax(0,1fr))`;
+  g.innerHTML = '';
+  for(let r=1; r<=MAXR; r++){
+    for(let c=1; c<=MAXC; c++){
+      const b = document.createElement('button');
+      b.className = 'cell';
+      b.dataset.r = r; b.dataset.c = c;
+      b.setAttribute('tabindex', '0');
+      updateCellAria(b, r, c, false, false);
+      
+      b.addEventListener('pointerenter', ()=>{ if(!l1Locked) { previewTo(r,c); announceCellPreview(r,c); } });
+      b.addEventListener('focus', ()=>{ if(!l1Locked) { previewTo(r,c); announceCellPreview(r,c); } });
+      b.addEventListener('click', ()=>{ if(!l1Locked){ selectTo(r,c); pop(300+ (r+c)*15, .06); announceCellSelect(r,c); } });
+      b.addEventListener('keydown', (e) => {
+        let tr = r, tc = c;
+        if (e.key === 'ArrowUp') tr--;
+        else if (e.key === 'ArrowDown') tr++;
+        else if (e.key === 'ArrowLeft') tc--;
+        else if (e.key === 'ArrowRight') tc++;
+        else return; // let space/enter bubble
+        
+        e.preventDefault();
+        if (tr >= 1 && tr <= MAXR && tc >= 1 && tc <= MAXC) {
+          const nextCell = g.querySelector(`[data-r="${tr}"][data-c="${tc}"]`);
+          if (nextCell) nextCell.focus();
+        }
+      });
+      g.appendChild(b);
+    }
+  }
+  g.addEventListener('pointerleave', ()=>{ if(!l1Locked) paint(); });
+}
+function previewTo(r,c){
+  paint();
+  document.querySelectorAll('.cell').forEach(el=>{
+    const er=+el.dataset.r, ec=+el.dataset.c;
+    if(er<=r && ec<=c && !el.classList.contains('on')) {
+      el.classList.add('preview');
+      updateCellAria(el, er, ec, false, true);
+    }
+  });
+}
+function selectTo(r,c){ sel={r,c}; paint(); updateSizeLabel(); }
+function paint(){
+  document.querySelectorAll('.cell').forEach(el=>{
+    const er=+el.dataset.r, ec=+el.dataset.c;
+    el.classList.remove('preview');
+    const isOn = er<=sel.r && ec<=sel.c;
+    el.classList.toggle('on', isOn);
+    el.textContent='';
+    updateCellAria(el, er, ec, isOn, false);
+  });
+}
+function updateSizeLabel(){
+  const l = document.getElementById('sizeLabel');
+  if(sel.r&&sel.c) l.textContent = `${sel.r} rows × ${sel.c} in each row`;
+}
+function checkBar(){
+  const isSandbox = (state.l1Mode === 'sandbox');
+  const fb = document.getElementById('l1Feedback');
+  if(!sel.r || !sel.c){
+    fb.textContent = 'First shape your bar by tapping a square!';
+    fb.className='feedback bad'; return;
+  }
+  
+  if (isSandbox) {
+    l1Locked = true;
+    fb.textContent = 'Awesome chocolate bar! Watch it break... 🍫✨';
+    fb.className = 'feedback good';
+    document.getElementById('breakBtn').disabled = true;
+    breakAnimation(null);
+  } else {
+    const q = L1Q[state.l1.q];
+    const exact = (sel.r===q.r && sel.c===q.c);
+    const flipped = (sel.r===q.c && sel.c===q.r);
+    if(q.mode==='words' ? exact : (exact||flipped)){
+      l1Locked = true;
+      if(q.mode==='eq' && flipped){
+        fb.textContent = `Clever! ${q.r} × ${q.c} flipped is ${q.c} × ${q.r} — same chocolate! 🎉`;
+      }else{
+        fb.textContent = 'Perfect bar! Now watch it break... 🍫✨';
+      }
+      fb.className='feedback good';
+      document.getElementById('breakBtn').disabled = true;
+      breakAnimation(q);
+    }else{
+      if(q.mode==='words' && flipped){
+        fb.textContent = `Almost! That's ${sel.r} rows of ${sel.c}. We need ${q.r} rows of ${q.c} — same pieces, different shape!`;
+      }else{
+        fb.textContent = `You made ${sel.r} rows of ${sel.c}. Look at the task and try again!`;
+      }
+      fb.className='feedback bad';
+      pop(180,.15);
+    }
+  }
+}
+function breakAnimation(q){
+  const g = document.getElementById('chocoGrid');
+  g.classList.add('breaking');
+  const onCells = [...document.querySelectorAll('.cell.on')];
+  let i = 0;
+  const total = sel.r * sel.c;
+  const speed = Math.max(45, 700/total);
+  const timer = setInterval(()=>{
+    if(i < onCells.length){
+      onCells[i].textContent = i+1;
+      if(i%3===0) pop(400 + i*12, .05);
+      i++;
+    }else{
+      clearInterval(timer);
+      finishL1(q, total);
+    }
+  }, speed);
+}
+function finishL1(q, total){
+  const banner = document.getElementById('eqBanner');
+  banner.style.display = 'block';
+  banner.innerHTML = `<span aria-hidden="true">${sel.r} × ${sel.c} = <span class="ans">${total}</span></span>`;
+  banner.setAttribute('aria-label', `${sel.r} times ${sel.c} equals ${total}`);
+  cheer();
+  announceSR(`${sel.r} times ${sel.c} equals ${total}`);
+  document.getElementById('breakBtn').style.display='none';
+  
+  const isSandbox = (state.l1Mode === 'sandbox');
+  if(isSandbox || q.mode==='eq') document.getElementById('flipBtn').style.display='inline-block';
+  
+  const nextBtn = document.getElementById('nextBtn');
+  nextBtn.style.display = 'inline-block';
+  if (isSandbox) {
+    nextBtn.textContent = 'Clear Bar 🔁';
+  } else {
+    nextBtn.textContent = (state.l1.q === L1Q.length-1) ? 'Finish! 🏆' : 'Next ➜';
+  }
+}
+function flipBar(){
+  sel = {r:sel.c, c:sel.r};
+  paint();
+  const onCells = [...document.querySelectorAll('.cell.on')];
+  onCells.forEach((el,i)=> el.textContent = i+1);
+  const total = sel.r*sel.c;
+  document.getElementById('eqBanner').innerHTML =
+    `<span aria-hidden="true">${sel.r} × ${sel.c} = <span class="ans">${total}</span> — same ${total} pieces!</span>`;
+  document.getElementById('eqBanner').setAttribute('aria-label', `${sel.r} times ${sel.c} equals ${total}, same ${total} pieces`);
+  updateSizeLabel();
+  announceSR(`Flipped to ${sel.r} times ${sel.c} equals ${total}. Same ${total} pieces.`);
+  pop(600,.1);
+}
+function nextL1(){
+  const isSandbox = (state.l1Mode === 'sandbox');
+  if (isSandbox) {
+    renderL1();
+  } else {
+    state.l1.q++;
+    state.l1.best = Math.max(state.l1.best, state.l1.q);
+    save();
+    if(state.l1.q >= L1Q.length){
+      burstConfetti();
+      nav('l1-done');
+      refreshHome();
+    }else{
+      renderL1();
+    }
+  }
+}
+
+/* ================= LEVEL 2 : GARDEN ================= */
+const FLOWERS = ['🌷','🌸','🌼','🌻','🌺','🌹','💮','🪷','🌵','🌾'];
+let gTable = 2, gCurrent = null, gTries = 0;
+
+function showGardenPicker(){ buildTablePicker(); nav('garden-pick'); }
+function buildTablePicker(){
+  const grid = document.getElementById('tableGrid');
+  grid.innerHTML = '';
+  TABLES.forEach(t=>{
+    const done = state.l2[t] ? state.l2[t].filter(Boolean).length : 0;
+    const card = document.createElement('button');
+    card.className = 'table-card' + (done===10 ? ' mastered':'');
+    card.innerHTML = `
+      <div class="tnum" aria-hidden="true">${t}×</div>
+      <div class="tflowers" aria-hidden="true">${state.l2[t] ? state.l2[t].map((b,i)=> b?FLOWERS[i%FLOWERS.length]:'·').join('') : ''}</div>
+      <div class="tlabel" aria-hidden="true">${done===10 ? '⭐ Mastered!' : done+' / 10 flowers'}</div>`;
+    card.setAttribute('aria-label', `${t} times table. ${done} out of 10 flowers grown. ${done===10 ? 'Mastered!' : ''}`);
+    card.onclick = ()=>{ gTable=t; startGarden(); };
+    grid.appendChild(card);
+  });
+}
+function startGarden(){
+  nav('garden');
+  renderPlots();
+  nextGardenQ();
+}
+function renderPlots(){
+  const plots = document.getElementById('plots');
+  plots.innerHTML = '';
+  for(let k=1;k<=10;k++){
+    const d = document.createElement('div');
+    d.className = 'plot';
+    d.id = 'plot-'+k;
+    if(state.l2[gTable] && state.l2[gTable][k-1]){
+      d.innerHTML = `<span aria-hidden="true">${FLOWERS[(k-1)%FLOWERS.length]}</span><span class="fact">${gTable}×${k}=${gTable*k}</span>`;
+      d.setAttribute('aria-label', `Plot ${k}: ${FLOWERS[(k-1)%FLOWERS.length]} flower grown. ${gTable} times ${k} equals ${gTable*k}.`);
+    }else{
+      d.innerHTML = `<span class="soil" aria-hidden="true">🟤</span><span class="fact">${gTable}×${k}</span>`;
+      d.setAttribute('aria-label', `Plot ${k}: empty soil. Fact to learn is ${gTable} times ${k}.`);
+    }
+    plots.appendChild(d);
+  }
+}
+function remainingKs(){
+  return state.l2[gTable] ? state.l2[gTable].map((b,i)=> b?null:i+1).filter(Boolean) : [];
+}
+function nextGardenQ(){
+  document.getElementById('hintBox').innerHTML='';
+  document.getElementById('gFeedback').textContent='';
+  document.getElementById('gFeedback').className='feedback';
+  document.getElementById('gActions').innerHTML='';
+  const rem = remainingKs();
+  if(rem.length===0){ gardenComplete(); return; }
+  gTries = 0;
+  const k = rem[Math.floor(Math.random()*rem.length)];
+  gCurrent = k;
+  
+  const task = document.getElementById('gTask');
+  task.innerHTML = `<span class="big-eq" aria-hidden="true">${gTable} × ${k} = ?</span>`;
+  task.setAttribute('aria-label', `${gTable} times ${k} equals what?`);
+  announceSR(`${gTable} times ${k} equals what?`);
+  buildChoices(gTable*k);
+}
+function buildChoices(ans){
+  const set = new Set([ans]);
+  const near = [ans+gTable, ans-gTable, ans+1, ans-1, ans+2, ans+gTable*2, ans-2];
+  let i=0;
+  while(set.size<4 && i<near.length){ if(near[i]>0) set.add(near[i]); i++; }
+  while(set.size<4){ set.add(ans + Math.floor(Math.random()*10)+3); }
+  const opts = [...set].sort(()=>Math.random()-.5);
+  const box = document.getElementById('choices');
+  box.innerHTML='';
+  opts.forEach(v=>{
+    const b = document.createElement('button');
+    b.className='choice-btn';
+    b.textContent = v;
+    b.setAttribute('aria-label', `Option: ${v}`);
+    b.onclick = ()=> answerGarden(b, v, ans);
+    box.appendChild(b);
+  });
+}
+function answerGarden(btn, val, ans){
+  const fb = document.getElementById('gFeedback');
+  if(val===ans){
+    btn.classList.add('correct');
+    [...document.querySelectorAll('.choice-btn')].forEach(b=>b.disabled=true);
+    const feedbackText = gTries===0 ? 'Perfect! A flower blooms! 🌸' : 'You got it! It bloomed! 🌱➜🌸';
+    fb.textContent = feedbackText;
+    fb.className='feedback good';
+    announceSR(feedbackText);
+    cheer();
+    if(state.l2[gTable]) state.l2[gTable][gCurrent-1]=true; 
+    save();
+    bloom(gCurrent);
+    const actions = document.getElementById('gActions');
+    const nb = document.createElement('button');
+    nb.className='big-btn green';
+    nb.textContent = remainingKs().length ? 'Next flower ➜' : 'See my garden! 🌻';
+    nb.onclick = nextGardenQ;
+    actions.appendChild(nb);
+    refreshHome();
+  }else{
+    gTries++;
+    btn.classList.add('wrong');
+    btn.disabled = true;
+    pop(180,.15);
+    if(gTries===1){
+      const errText = "Not quite — here's a chocolate hint! 🍫";
+      fb.textContent = errText;
+      fb.className='feedback bad';
+      announceSR(errText);
+      showHint();
+    }else{
+      const errText2 = "Count the rows in the hint, then tap the glowing answer!";
+      fb.textContent = errText2;
+      fb.className='feedback bad';
+      announceSR(errText2);
+      [...document.querySelectorAll('.choice-btn')].forEach(b=>{
+        if(+b.textContent===ans) b.classList.add('reveal');
+      });
+    }
+  }
+}
+function showHint(){
+  const k = gCurrent, n = gTable;
+  let rows='';
+  for(let r=1;r<=n;r++){
+    rows += `<div class="hint-row" aria-hidden="true">${'<span class="hint-dot"></span>'.repeat(k)}<span class="hint-sum">${r*k}</span></div>`;
+  }
+  document.getElementById('hintBox').innerHTML =
+    `<div class="hint-box" aria-label="Hint display: ${n} rows of ${k} dots">${n} rows of ${k} — count along! 👇<div class="hint-array">${rows}</div></div>`;
+  announceSR(`Hint displayed. ${n} rows of ${k} dots.`);
+}
+function bloom(k){
+  const p = document.getElementById('plot-'+k);
+  p.innerHTML = `<span aria-hidden="true">${FLOWERS[(k-1)%FLOWERS.length]}</span><span class="fact">${gTable}×${k}=${gTable*k}</span>`;
+  p.setAttribute('aria-label', `Plot ${k}: ${FLOWERS[(k-1)%FLOWERS.length]} flower grown. ${gTable} times ${k} equals ${gTable*k}.`);
+  p.classList.add('bloom');
+}
+function gardenComplete(){
+  burstConfetti();
+  const title = `🏆 You mastered the ${gTable}× table! 🏆`;
+  document.getElementById('gTask').innerHTML = `🏆 You mastered the <span class="big-eq">${gTable}× table!</span> 🏆`;
+  document.getElementById('choices').innerHTML='';
+  document.getElementById('hintBox').innerHTML='';
+  const fb = document.getElementById('gFeedback');
+  fb.textContent = 'Every flower has bloomed! 🌸🌻🌷';
+  fb.className='feedback good';
+  announceSR(`Congratulations! You mastered the ${gTable} times table! Every flower has bloomed.`);
+  const actions = document.getElementById('gActions');
+  actions.innerHTML='';
+  const b1 = document.createElement('button');
+  b1.className='big-btn green'; b1.textContent='Pick another table 🌱';
+  b1.onclick = ()=>{ buildTablePicker(); navStack.pop(); nav('garden-pick'); };
+  const b2 = document.createElement('button');
+  b2.className='big-btn brown'; b2.textContent='Replay this table 🔁';
+  b2.onclick = ()=>{ if(state.l2[gTable]) state.l2[gTable]=Array(10).fill(false); save(); renderPlots(); nextGardenQ(); };
+  actions.append(b1,b2);
+}
+
+/* ================= CONFETTI ================= */
+function burstConfetti(){
+  const wrap = document.getElementById('celebrate');
+  const bits = ['🎉','⭐','🌸','🍫','✨','🌻','💛'];
+  for(let i=0;i<26;i++){
+    const s = document.createElement('span');
+    s.className='confetti';
+    s.textContent = bits[Math.floor(Math.random()*bits.length)];
+    s.style.left = Math.random()*100+'%';
+    s.style.animationDelay = (Math.random()*0.7)+'s';
+    s.style.fontSize = (18+Math.random()*20)+'px';
+    wrap.appendChild(s);
+    setTimeout(()=>s.remove(), 3400);
+  }
+}
+</script>
+</body>
+</html>
