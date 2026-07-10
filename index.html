@@ -439,7 +439,7 @@ function updateCellAria(cell, r, c, isOn, isPreview) {
   cell.setAttribute('aria-label', `Row ${r}, Column ${c}. ${stateText}.`);
 }
 
-announceCellPreview = (r, c) => {
+function announceCellPreview(r, c) {
   announceSR(`Previewing ${r} rows by ${c} columns, total ${r*c} pieces.`);
 }
 
@@ -449,10 +449,24 @@ function announceCellSelect(r, c) {
 
 /* ================= SOUND (tiny pops) ================= */
 let audioCtx = null;
+function initAudio() {
+  try {
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+  } catch (e) {}
+}
+// Listen to any touch or click gesture to unlock audio context for Safari/Chrome on mobile
+document.addEventListener('click', initAudio, { passive: true });
+document.addEventListener('touchend', initAudio, { passive: true });
+
 function pop(freq, dur=0.12){
   if (!state.soundEnabled) return;
   try{
-    if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+    initAudio();
     const o = audioCtx.createOscillator(), g = audioCtx.createGain();
     o.type='sine'; o.frequency.value=freq;
     g.gain.setValueAtTime(0.15, audioCtx.currentTime);
@@ -467,7 +481,10 @@ function toggleSound(){
   state.soundEnabled = !state.soundEnabled;
   save();
   updateSoundBtn();
-  if (state.soundEnabled) pop(523, 0.1);
+  if (state.soundEnabled) {
+    initAudio();
+    pop(523, 0.1);
+  }
 }
 function updateSoundBtn(){
   const btn = document.getElementById('soundBtn');
