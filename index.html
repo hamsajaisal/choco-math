@@ -68,17 +68,14 @@
   }
   .brand .dot{font-size:26px;}
 
-  /* Visually hidden for screen readers */
+  /* Visually hidden for screen readers, off-screen layout for TalkBack reliability */
   .sr-only {
     position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
+    left: -9999px;
+    top: auto;
+    width: 10px;
+    height: 10px;
     overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
   }
 
   /* ---------- Home screen ---------- */
@@ -284,7 +281,7 @@
 <body>
 <div class="app">
   <!-- Accessibility screen reader announcement zone -->
-  <div id="sr-announcement" class="sr-only" aria-live="polite"></div>
+  <div id="sr-announcement" class="sr-only" aria-live="assertive"></div>
 
   <div class="topbar">
     <button class="back-btn" id="backBtn" onclick="goBack()">← Back</button>
@@ -421,7 +418,7 @@ function announceSR(text) {
   const el = document.getElementById('sr-announcement');
   if (el) {
     el.textContent = '';
-    setTimeout(() => { el.textContent = text; }, 50);
+    setTimeout(() => { el.textContent = text; }, 150);
   }
 }
 
@@ -437,10 +434,6 @@ function updateCellAria(cell, r, c, isOn, isPreview) {
     cell.setAttribute('aria-pressed', 'false');
   }
   cell.setAttribute('aria-label', `Row ${r}, Column ${c}. ${stateText}.`);
-}
-
-function announceCellPreview(r, c) {
-  announceSR(`Previewing ${r} rows by ${c} columns, total ${r*c} pieces.`);
 }
 
 function announceCellSelect(r, c) {
@@ -507,8 +500,8 @@ function nav(id){ navStack.push(id); show(id); }
 function goBack(){
   navStack.pop();
   const prev = navStack[navStack.length-1] || 'home';
-  if(prev==='home') refreshHome();
-  if(prev==='garden-pick') buildTablePicker();
+  if(prev==='home') { refreshHome(); announceSR("Returned to Home Screen"); }
+  if(prev==='garden-pick') { buildTablePicker(); announceSR("Returned to Times Table Garden"); }
   show(prev);
 }
 function refreshHome(){
@@ -543,11 +536,13 @@ function startLevel1(){
   if(state.l1.best >= L1Q.length) state.l1.q = 0; // replay from start
   nav('l1');
   renderL1();
+  announceSR("Entering Chocolate Factory. Level 1.");
 }
 function startSandbox(){
   state.l1Mode = 'sandbox';
   nav('l1');
   renderL1();
+  announceSR("Entering Chocolate Sandbox. Explore free play.");
 }
 function renderL1(){
   l1Locked = false; sel = {r:0,c:0};
@@ -562,16 +557,21 @@ function renderL1(){
   }
 
   const task = document.getElementById('l1Task');
+  let taskText = '';
   if (isSandbox) {
-    task.innerHTML = `🍫 <b>Chocolate Sandbox</b><br><span style="font-size:16px;">Draw any chocolate bar on the grid to see the math equation live!</span>`;
+    taskText = "Chocolate Sandbox. Draw any chocolate bar on the grid to see the math equation live!";
+    task.innerHTML = `🍫 <b>Chocolate Sandbox</b><br><span style="font-size:16px;">${taskText}</span>`;
   } else {
     const q = L1Q[state.l1.q];
     if(q.mode==='words'){
+      taskText = `Make a chocolate bar with ${q.r} rows and ${q.c} pieces in each row.`;
       task.innerHTML = `Make a chocolate bar with <u>${q.r} rows</u> and <u>${q.c} pieces</u> in each row 🍫`;
     }else{
+      taskText = `Build this bar: ${q.r} times ${q.c}.`;
       task.innerHTML = `Build this bar: <span class="big-eq">${q.r} × ${q.c}</span><br><span style="font-size:15px;">(${q.r} rows of ${q.c} — or flip it!)</span>`;
     }
   }
+  announceSR(taskText);
 
   document.getElementById('sizeLabel').textContent = 'Tap the squares to shape your chocolate bar!';
   document.getElementById('l1Feedback').textContent = '';
@@ -596,8 +596,8 @@ function buildGrid(){
       b.setAttribute('tabindex', '0');
       updateCellAria(b, r, c, false, false);
       
-      b.addEventListener('pointerenter', ()=>{ if(!l1Locked) { previewTo(r,c); announceCellPreview(r,c); } });
-      b.addEventListener('focus', ()=>{ if(!l1Locked) { previewTo(r,c); announceCellPreview(r,c); } });
+      b.addEventListener('pointerenter', ()=>{ if(!l1Locked) { previewTo(r,c); } });
+      b.addEventListener('focus', ()=>{ if(!l1Locked) { previewTo(r,c); } });
       b.addEventListener('click', ()=>{ if(!l1Locked){ selectTo(r,c); pop(300+ (r+c)*15, .06); announceCellSelect(r,c); } });
       b.addEventListener('keydown', (e) => {
         let tr = r, tc = c;
@@ -647,14 +647,19 @@ function checkBar(){
   const isSandbox = (state.l1Mode === 'sandbox');
   const fb = document.getElementById('l1Feedback');
   if(!sel.r || !sel.c){
-    fb.textContent = 'First shape your bar by tapping a square!';
-    fb.className='feedback bad'; return;
+    const msg = 'First shape your bar by tapping a square!';
+    fb.textContent = msg;
+    fb.className='feedback bad';
+    announceSR(msg);
+    return;
   }
   
   if (isSandbox) {
     l1Locked = true;
-    fb.textContent = 'Awesome chocolate bar! Watch it break... 🍫✨';
+    const msg = 'Awesome chocolate bar! Watch it break... 🍫✨';
+    fb.textContent = msg;
     fb.className = 'feedback good';
+    announceSR(msg);
     document.getElementById('breakBtn').disabled = true;
     breakAnimation(null);
   } else {
@@ -663,21 +668,28 @@ function checkBar(){
     const flipped = (sel.r===q.c && sel.c===q.r);
     if(q.mode==='words' ? exact : (exact||flipped)){
       l1Locked = true;
+      let msg = '';
       if(q.mode==='eq' && flipped){
+        msg = `Clever! ${q.r} times ${q.c} flipped is ${q.c} times ${q.r} — same chocolate!`;
         fb.textContent = `Clever! ${q.r} × ${q.c} flipped is ${q.c} × ${q.r} — same chocolate! 🎉`;
       }else{
+        msg = 'Perfect bar! Now watch it break...';
         fb.textContent = 'Perfect bar! Now watch it break... 🍫✨';
       }
       fb.className='feedback good';
+      announceSR(msg);
       document.getElementById('breakBtn').disabled = true;
       breakAnimation(q);
     }else{
+      let msg = '';
       if(q.mode==='words' && flipped){
-        fb.textContent = `Almost! That's ${sel.r} rows of ${sel.c}. We need ${q.r} rows of ${q.c} — same pieces, different shape!`;
+        msg = `Almost! That's ${sel.r} rows of ${sel.c}. We need ${q.r} rows of ${q.c} — same pieces, different shape!`;
       }else{
-        fb.textContent = `You made ${sel.r} rows of ${sel.c}. Look at the task and try again!`;
+        msg = `You made ${sel.r} rows of ${sel.c}. Look at the task and try again!`;
       }
+      fb.textContent = msg;
       fb.className='feedback bad';
+      announceSR(msg);
       pop(180,.15);
     }
   }
@@ -744,6 +756,7 @@ function nextL1(){
     if(state.l1.q >= L1Q.length){
       burstConfetti();
       nav('l1-done');
+      announceSR("Chocolate Master! You completed all tasks in the Chocolate Factory! Ready to grow your times table garden?");
       refreshHome();
     }else{
       renderL1();
@@ -755,7 +768,7 @@ function nextL1(){
 const FLOWERS = ['🌷','🌸','🌼','🌻','🌺','🌹','💮','🪷','🌵','🌾'];
 let gTable = 2, gCurrent = null, gTries = 0;
 
-function showGardenPicker(){ buildTablePicker(); nav('garden-pick'); }
+function showGardenPicker(){ buildTablePicker(); nav('garden-pick'); announceSR("Times Table Garden. Choose a table from 1 to 12 to grow your flowers."); }
 function buildTablePicker(){
   const grid = document.getElementById('tableGrid');
   grid.innerHTML = '';
