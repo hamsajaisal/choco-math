@@ -4,6 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Choco Math — Learn Multiplication!</title>
+<meta name="description" content="A yummy multiplication game for children: chocolate boxes, a times table garden and a free play sandbox.">
+<meta property="og:title" content="Choco Math">
+<meta property="og:description" content="A yummy multiplication game for children: chocolate boxes, a times table garden and a free play sandbox.">
+<meta property="og:image" content="https://hamsajaisal.com/assets/share.png">
+<link rel="icon" href="https://hamsajaisal.com/assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -319,7 +324,7 @@
       </button>
     </div>
     <!-- Help link: opens the questions / problem report page. Safe to remove. -->
-    <p class="hj-help" style="text-align:center;margin:18px 0 8px"><a href="https://hamsajaisal.github.io/support/?project=choco-math" target="_blank" rel="noopener" style="color:inherit;font-weight:700;text-decoration:underline">❓ <span lang="ml">സംശയം ചോദിക്കാം</span> / Ask a question or report a problem</a></p>
+    <p class="hj-help" style="text-align:center;margin:18px 0 8px"><a href="https://hamsajaisal.com/support/?project=choco-math" target="_blank" rel="noopener" style="color:inherit;font-weight:700;text-decoration:underline">❓ <span lang="ml">സംശയം ചോദിക്കാം</span> / Ask a question or report a problem</a></p>
   </section>
 
   <!-- ============ LEVEL 1 ============ -->
@@ -516,7 +521,6 @@ function refreshHome(){
   });
   document.getElementById('l2Progress').textContent = `${flowers} flowers grown 🌸`;
 }
-refreshHome();
 
 /* ================= LEVEL 1 : CHOCOLATE ================= */
 const L1Q = [
@@ -529,6 +533,7 @@ const L1Q = [
   {r:5, c:4, mode:'eq'},
   {r:6, c:5, mode:'eq'},
 ];
+refreshHome(); // must run after L1Q is ready
 const MAXR = 10, MAXC = 10;
 let sel = {r:0, c:0}, l1Locked = false;
 
